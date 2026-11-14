@@ -40,6 +40,20 @@ namespace gfx
 
 	void end_commands(CommandBuffer commands);
 
+	// dynamic states
+	void set_viewport(CommandBuffer commands, VkViewport viewport, uint32_t index = 0, uint32_t count = 1);
+	void set_viewport(CommandBuffer commands, std::span<VkViewport> viewports);
+	void set_scissor(CommandBuffer commands, VkRect2D scissor, uint32_t index = 0, uint32_t count = 1);
+	void set_scissor(CommandBuffer commands, std::span<VkRect2D> scissors);
+	void set_cull_mode(CommandBuffer commands, VkCullModeFlags cullMode);
+	void set_front_face(CommandBuffer commands, VkFrontFace frontFace);
+	void set_primitive_topology(CommandBuffer commands, VkPrimitiveTopology primitiveTopology);
+	void set_line_width(CommandBuffer commands, float lineWidth);
+
+	void set_depth_test_enable(CommandBuffer commands, bool depthTestEnable);
+	void set_depth_write_enable(CommandBuffer commands, bool depthWriteEnable);
+	void set_depth_compare_op(CommandBuffer commands, VkCompareOp depthCompareOp);
+
 	void dispatch(CommandBuffer commands, uint32_t groupCountX, uint32_t groupCountY = 1, uint32_t groupCountZ = 1);
 	void dispatch_indirect(CommandBuffer commands, const Buffer& indirectBuffer, uint32_t offset = 0);
 

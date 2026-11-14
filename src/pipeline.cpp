@@ -10,34 +10,12 @@
 #include "gfx/swapchain.h"
 #include "gfx/uniform_buffer.h"
 #include <cassert>
+#include <algorithm>
 
 namespace gfx
 {
 	namespace
 	{
-		std::vector<VkDynamicState> get_dynamic_states(DynamicStateFlags flags)
-		{
-			uint32_t count = std::popcount(static_cast<uint32_t>(flags));
-
-			std::vector<VkDynamicState> dynamicStates(count);
-			uint32_t i = 0;
-
-			if ((flags & DynamicStateFlags::Viewport) != DynamicStateFlags::None)
-				dynamicStates[i++] = VK_DYNAMIC_STATE_VIEWPORT;
-			if ((flags & DynamicStateFlags::Scissor) != DynamicStateFlags::None)
-				dynamicStates[i++] = VK_DYNAMIC_STATE_SCISSOR;
-			if ((flags & DynamicStateFlags::CullMode) != DynamicStateFlags::None)
-				dynamicStates[i++] = VK_DYNAMIC_STATE_CULL_MODE;
-			if ((flags & DynamicStateFlags::FrontFace) != DynamicStateFlags::None)
-				dynamicStates[i++] = VK_DYNAMIC_STATE_FRONT_FACE;
-			if ((flags & DynamicStateFlags::PrimitiveTopology) != DynamicStateFlags::None)
-				dynamicStates[i++] = VK_DYNAMIC_STATE_PRIMITIVE_TOPOLOGY;
-			if ((flags & DynamicStateFlags::LineWidth) != DynamicStateFlags::None)
-				dynamicStates[i++] = VK_DYNAMIC_STATE_LINE_WIDTH;
-
-			return dynamicStates;
-		}
-
 		VkPipelineShaderStageCreateInfo create_shader_stage(VkShaderModule module, VkShaderStageFlagBits stage){
 			return VkPipelineShaderStageCreateInfo {
 				.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
@@ -58,6 +36,12 @@ namespace gfx
 			stages.push_back(create_shader_stage(module, stage));
 		}
 	} // namespace
+
+	namespace detail {
+		bool pipeline_has_dynamic_state(const Pipeline& pipeline, VkDynamicState state) {
+			return std::find(pipeline.dynamicStates.begin(), pipeline.dynamicStates.end(), state) != pipeline.dynamicStates.end();
+		}
+	}
 
 	ShaderModule create_shader_module(Device* device, const SpirvCode& shader)
 	{
@@ -172,14 +156,12 @@ namespace gfx
 		add_shader_stage(geometryModule, VK_SHADER_STAGE_GEOMETRY_BIT, shaderStages);
 
 		// Dynamic state
-		std::vector<VkDynamicState> dynamicStates = get_dynamic_states(params.dynamicStates);
-
 		VkPipelineDynamicStateCreateInfo dynamicState{
 			.sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO,
 			.pNext = nullptr,
 			.flags = 0,
-			.dynamicStateCount = static_cast<uint32_t>(dynamicStates.size()),
-			.pDynamicStates = dynamicStates.data()
+			.dynamicStateCount = static_cast<uint32_t>(params.dynamicStates.size()),
+			.pDynamicStates = params.dynamicStates.empty() ? nullptr : params.dynamicStates.data()
 		};
 
 		VkViewport viewport{
@@ -335,7 +317,7 @@ namespace gfx
 			.pMultisampleState = &multisampling,
 			.pDepthStencilState = &depthStencil,
 			.pColorBlendState = &colorBlending,
-			.pDynamicState = &dynamicState,
+			.pDynamicState = params.dynamicStates.empty() ? nullptr : &dynamicState,
 			.layout = pipelineLayout.handle,
 			.renderPass = renderPass->renderPass,
 			.subpass = 0,
@@ -358,12 +340,17 @@ namespace gfx
 			vkDestroyShaderModule(device->device, geometryModule, nullptr);
 		}
 
+		bool hasDynamicViewport = std::find(params.dynamicStates.begin(), params.dynamicStates.end(), VK_DYNAMIC_STATE_VIEWPORT) != params.dynamicStates.end();
+		bool hasDynamicScissor = std::find(params.dynamicStates.begin(), params.dynamicStates.end(), VK_DYNAMIC_STATE_SCISSOR) != params.dynamicStates.end();
+
 		return new Pipeline{
 			.handle = graphicsPipeline,
 			.layout = pipelineLayout,
 			.ownsLayout = pipelineLayoutParams != nullptr, // true if it was created inline, otherwise this is the users responsibility to manage it's lifetime
 			.bindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS,
-			.dynamicStates = params.dynamicStates
+			.dynamicStates = params.dynamicStates,
+			.dynamicViewport = hasDynamicViewport,
+			.dynamicScissor = hasDynamicScissor
 		};
 	}
 
@@ -409,7 +396,7 @@ namespace gfx
 			.layout = pipelineLayout,
 			.ownsLayout = pipelineLayoutParams != nullptr, // true if it was created inline, otherwise this is the users responsibility to manage it's lifetime
 			.bindPoint = VK_PIPELINE_BIND_POINT_COMPUTE,
-			.dynamicStates = DynamicStateFlags::None
+			.dynamicStates = {}
 		};
 	}
 
@@ -417,33 +404,17 @@ namespace gfx
 		vkCmdBindPipeline(commands, pipeline->bindPoint, pipeline->handle);
 	}
 
-	void bind_pipeline(Pipeline* pipeline, CommandBuffer commands, const DynamicState& dynamicState)
+	void bind_pipeline(Pipeline* pipeline, CommandBuffer commands, const SwapchainFrame& frame)
 	{
 		vkCmdBindPipeline(commands, pipeline->bindPoint, pipeline->handle);
 
 		// set dynamic states
-		if ((pipeline->dynamicStates & DynamicStateFlags::Viewport) != DynamicStateFlags::None) {
-			vkCmdSetViewport(commands, 0, 1, &dynamicState.viewport);
+		if (pipeline->dynamicViewport) {
+			set_viewport(commands, frame.defaultViewport);
 		}
 
-		if ((pipeline->dynamicStates & DynamicStateFlags::Scissor) != DynamicStateFlags::None) {
-			vkCmdSetScissor(commands, 0, 1, &dynamicState.scissor);
-		}
-
-		if ((pipeline->dynamicStates & DynamicStateFlags::CullMode) != DynamicStateFlags::None) {
-			vkCmdSetCullMode(commands, dynamicState.cullMode);
-		}
-
-		if ((pipeline->dynamicStates & DynamicStateFlags::FrontFace) != DynamicStateFlags::None) {
-			vkCmdSetFrontFace(commands, dynamicState.frontFace);
-		}
-
-		if ((pipeline->dynamicStates & DynamicStateFlags::PrimitiveTopology) != DynamicStateFlags::None) {
-			vkCmdSetPrimitiveTopology(commands, dynamicState.primitiveTopology);
-		}
-
-		if ((pipeline->dynamicStates & DynamicStateFlags::LineWidth) != DynamicStateFlags::None) {
-			vkCmdSetLineWidth(commands, dynamicState.lineWidth);
+		if (pipeline->dynamicScissor) {
+			set_scissor(commands, frame.defaultScissor);
 		}
 	}
 

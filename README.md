@@ -49,7 +49,7 @@ int main()
 		const gfx::SwapchainFrame frame = gfx::acquire(device, window.vkWindow);
 		gfx::CommandBuffer commands = gfx::begin_commands(frame.window);
 		gfx::begin_render_pass(device->renderPass, commands, &frame);
-		gfx::bind_pipeline(pipeline, commands, frame.dynamicState);
+		gfx::bind_pipeline(pipeline, commands, frame);
 		gfx::draw(commands, {}, 3); // mesh verts are defined in shader
 		gfx::end_render_pass(commands);
 		gfx::end_commands(commands);
@@ -103,13 +103,7 @@ int main()
   - [x] Depth / Stencil attachment
 - [x] Push constants
 - [x] Drawing (Regular, Indexed, Indirect)
-- [ ] Dynamic state
-  - [x] Viewport
-  - [x] Scissor
-  - [x] Cullmode
-  - [x] FrontFace
-  - [x] Primitive Topology
-  - [ ] Others
+- [x] Dynamic states
 
 ## Examples
 
@@ -263,7 +257,6 @@ See [examples/glfw_window.cpp](examples/glfw_window.cpp) for more details.
 - [ ] Task / Mesh shaders
 - [ ] Dynamic rendering (Vulkan>= 1.2)
 - [ ] Ray-tracing support
-- [ ] User defined dynamic state
 - [ ] Timeline semaphores
 - [ ] Async Compute
 

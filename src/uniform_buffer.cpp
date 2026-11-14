@@ -12,14 +12,13 @@ namespace gfx
 		uint32_t count = device->framesInFlight;
 
 		BufferDesc bufferDesc{
-			.size = size,
 			.usage = VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT,
 			.requiredProperties = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT,
 			.preferredProperties = VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
 			.allocFlags = VMA_ALLOCATION_CREATE_MAPPED_BIT | VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT
 		};
 
-		UniformBuffer uniformBuffer = create_mapped_buffers(device, bufferDesc, count);
+		UniformBuffer uniformBuffer = create_mapped_buffers(device, bufferDesc, size, count);
 		return uniformBuffer;
 	}
 

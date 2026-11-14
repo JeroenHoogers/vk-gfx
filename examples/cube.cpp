@@ -127,7 +127,7 @@ int main()
 		updateUniformBuffer(ubo, frame);
 		gfx::CommandBuffer commands = gfx::begin_commands(frame.window);
 		gfx::begin_render_pass(device->renderPass, commands, frame);
-		gfx::bind_pipeline(pipeline, commands, frame.dynamicState);
+		gfx::bind_pipeline(pipeline, commands, frame);
 		gfx::bind_resource_sets(commands, pipeline, { uboResources[frame.index], materialResourceSet });
 		gfx::push_constants(commands, pipeline, 0, &mat);
 		gfx::draw_indexed(commands, &model, model.indexCount);

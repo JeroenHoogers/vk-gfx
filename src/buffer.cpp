@@ -11,13 +11,13 @@ namespace gfx
 {
 	namespace detail
 	{
-		Buffer create_buffer_impl(Device* device, const BufferDesc& params, VmaAllocationInfo* allocationInfo)
+		Buffer create_buffer_impl(Device* device, const BufferDesc& params, VkDeviceSize size, VmaAllocationInfo* allocationInfo)
 		{
 			VkBufferCreateInfo bufferInfo{
 				.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
 				.pNext = nullptr,
 				.flags = 0,
-				.size = params.size,
+				.size = size,
 				.usage = params.usage,
 				.sharingMode = params.sharingMode,
 				.queueFamilyIndexCount = 0,
@@ -35,21 +35,21 @@ namespace gfx
 			VkResult result = vmaCreateBuffer(device->vmaAllocator, &bufferInfo, &allocInfo, &buffer, &allocation, allocationInfo);
 			VK_ASSERT(result);
 
-			return Buffer{.handle = buffer, .allocation = allocation, .size = params.size};
+			return Buffer{.handle = buffer, .allocation = allocation, .size = size};
 		}
 	} // namespace detail
 
-	Buffer create_buffer(Device* device, const BufferDesc& params)
+	Buffer create_buffer(Device* device, const BufferDesc& params, uint64_t size)
 	{
-		return detail::create_buffer_impl(device, params, nullptr);
+		return detail::create_buffer_impl(device, params, size, nullptr);
 	}
 
-	MappedBuffer create_mapped_buffer(Device* device, const BufferDesc& params)
+	MappedBuffer create_mapped_buffer(Device* device, const BufferDesc& params, uint64_t size)
 	{
 		assert((params.allocFlags & VMA_ALLOCATION_CREATE_MAPPED_BIT) > 0);
 
 		VmaAllocationInfo allocationInfo;
-		Buffer buffer = detail::create_buffer_impl(device, params, &allocationInfo);
+		Buffer buffer = detail::create_buffer_impl(device, params, size, &allocationInfo);
 
 		return MappedBuffer {
 			.buffer = buffer,
@@ -57,9 +57,9 @@ namespace gfx
 		};
 	}
 
-	MappedMultiBuffer create_mapped_buffers(Device* device, const BufferDesc& params, uint32_t count) {
+	MappedMultiBuffer create_mapped_buffers(Device* device, const BufferDesc& params, uint64_t size, uint32_t count) {
 		MappedMultiBuffer mappedBuffers {
-			.buffers = create_buffers(device, params, count),
+			.buffers = create_buffers(device, params, size, count),
 			.mapped = std::vector<void*>(count)
 		};
 
@@ -72,17 +72,36 @@ namespace gfx
 		return mappedBuffers;
 	}
 
-	Buffer create_and_upload_buffer(Device* device, const void* data, const BufferDesc& params)
+	void resize_buffer(Device* device, Buffer& buffer, const BufferDesc& params, uint64_t size) {
+		if (buffer.size == size) return;
+
+		Buffer newBuffer = create_buffer(device, params, size);
+
+		destroy_buffer(device, buffer);
+
+		buffer = newBuffer;
+	}
+
+	void resize_buffer(Device* device, MappedBuffer& buffer, const BufferDesc& params, uint64_t size) {
+		if (buffer.buffer.size == size) return;
+
+		MappedBuffer newBuffer = create_mapped_buffer(device, params, size);
+
+		destroy_buffer(device, buffer);
+
+		buffer = newBuffer;
+	}
+
+	Buffer create_and_upload_buffer(Device* device, const void* data, const BufferDesc& params, uint64_t size)
 	{
 		// TODO: cache staging buffer? (user provided)
 		// TODO: re-use command buffer
 		Buffer staging = create_buffer(device, {
-			.size = params.size,
 			.usage = VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
 			.requiredProperties = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT,
 			.preferredProperties = VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
 			.allocFlags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT
-		});
+		}, size);
 
 		void* mapped;
 		VkResult result = vmaMapMemory(device->vmaAllocator, staging.allocation, &mapped);
@@ -92,11 +111,10 @@ namespace gfx
 		vmaUnmapMemory(device->vmaAllocator, staging.allocation);
 
 		Buffer buffer = create_buffer(device, {
-			.size = params.size,
 			.usage = VK_BUFFER_USAGE_TRANSFER_DST_BIT | params.usage,
 			.requiredProperties = params.requiredProperties,
 			.preferredProperties = params.preferredProperties
-		});
+		}, size);
 
 		VkCommandBuffer commandBuffer = detail::begin_one_time_commands(device);
 		copy_buffer(commandBuffer, staging, buffer);
@@ -107,33 +125,31 @@ namespace gfx
 		return buffer;
 	}
 
-	MultiBuffer create_buffers(Device* device, const BufferDesc& params, uint32_t count)
+	MultiBuffer create_buffers(Device* device, const BufferDesc& params, uint64_t size, uint32_t count)
 	{
 		MultiBuffer multiBuffer(count);
 
 		for (size_t i = 0; i < count; i++) {
 			multiBuffer[i] = create_buffer(device, {
-				.size = params.size,
 				.usage = VK_BUFFER_USAGE_TRANSFER_DST_BIT | params.usage,
 				.requiredProperties = params.requiredProperties,
 				.preferredProperties = params.preferredProperties,
 				.allocFlags = params.allocFlags
-			});
+			}, size);
 		}
 
 		return multiBuffer;
 	}
 
-	MultiBuffer create_and_upload_buffers(Device* device, const void* data, const BufferDesc& params, uint32_t count)
+	MultiBuffer create_and_upload_buffers(Device* device, const void* data, const BufferDesc& params, uint64_t size, uint32_t count)
 	{
 		// TODO: cache staging buffer? (user provided)
 		// TODO: re-use command buffer
 		Buffer staging = create_buffer(device, {
-			.size = params.size,
 			.usage = VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
 			.requiredProperties = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT, .preferredProperties = VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
 			.allocFlags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT
-		});
+		}, size);
 
 		VkCommandBuffer commandBuffer = detail::begin_one_time_commands(device);
 		void* mapped;
@@ -146,11 +162,10 @@ namespace gfx
 
 		for (size_t i = 0; i < count; i++) {
 			multiBuffer[i] = create_buffer(device, {
-				.size = params.size,
 				.usage = VK_BUFFER_USAGE_TRANSFER_DST_BIT | params.usage,
 				.requiredProperties = params.requiredProperties,
 				.preferredProperties = params.preferredProperties
-			});
+			}, size);
 			copy_buffer(commandBuffer, staging, multiBuffer[i]);
 		}
 

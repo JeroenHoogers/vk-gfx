@@ -100,7 +100,7 @@ int main() {
 		.renderPass = offscreenPass,
 		.viewport = { .extent = offscreenTarget->extent },
 		.rasterizer = { .frontFace = VK_FRONT_FACE_CLOCKWISE },
-		.dynamicStates = gfx::DynamicStateFlags::None
+		.dynamicStates = {}
 	});
 
 	gfx::VertexLayout vertexLayout = gfx::create_vertex_layout({{
@@ -140,7 +140,7 @@ int main() {
 
 		// pass 2: display the rendered triangle as a texture on a cube
 		gfx::begin_render_pass(device->renderPass, commands, frame);
-		gfx::bind_pipeline(pipeline, commands, frame.dynamicState);
+		gfx::bind_pipeline(pipeline, commands, frame);
 		gfx::bind_resource_sets(commands, pipeline, { frameResources[frame.index] });
 		gfx::draw_indexed(commands, &mesh, mesh.indexCount);
 		gfx::end_render_pass(commands);

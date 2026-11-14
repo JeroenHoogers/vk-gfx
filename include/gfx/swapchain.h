@@ -5,8 +5,6 @@
 
 #include <vector>
 #include <vulkan/vulkan.h>
-#include "dynamic_state.h"
-#include "types.h"
 
 namespace gfx
 {
@@ -24,7 +22,8 @@ namespace gfx
 	{
 		SwapchainImage image;
 		Window* window;
-		DynamicState dynamicState;
+		VkViewport defaultViewport;
+		VkRect2D defaultScissor;
 		VkFramebuffer frameBuffer;
 		VkExtent2D extent;
 		// CommandBuffer* commandBuffer; // TODO: could be added here

@@ -48,10 +48,9 @@ gfx::MultiBuffer createParticleBuffer(gfx::Device* device) {
 	}
 
 	gfx::MultiBuffer particleBuffers = gfx::create_and_upload_buffers(device, particles.data(), {
-		.size = particles.size() * sizeof(Particle),
 		.usage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
 		.requiredProperties = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT
-	}, FRAMES_IN_FLIGHT);
+	}, particles.size() * sizeof(Particle), FRAMES_IN_FLIGHT);
 
 	return particleBuffers;
 }
@@ -173,7 +172,7 @@ int main()
 		// drawing
 		const gfx::SwapchainFrame frame = gfx::acquire(device, window.vkWindow);
 		commands = gfx::begin_commands(frame.window);
-		gfx::bind_pipeline(gfxPipeline, commands, frame.dynamicState);
+		gfx::bind_pipeline(gfxPipeline, commands, frame);
 		gfx::begin_render_pass(device->renderPass, commands, frame);
 
 		gfx::Mesh mesh {

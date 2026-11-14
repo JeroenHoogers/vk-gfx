@@ -17,10 +17,9 @@ namespace gfx
 	Mesh create_mesh(Device* device, const MeshDesc& params)
 	{
 		Buffer vertexBuffer = create_and_upload_buffer(device, params.vertices.data, {
-			.size = params.vertices.count * params.vertices.stride,
 			.usage = VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
 			.requiredProperties = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT
-		});
+		}, params.vertices.count * params.vertices.stride);
 
 		Buffer indexBuffer = {};
 
@@ -31,10 +30,9 @@ namespace gfx
 		        params.indices.type == VK_INDEX_TYPE_UINT32 ? 4 : 0;
 
 			indexBuffer = create_and_upload_buffer(device, params.indices.data, {
-				.size = params.indices.count * indexStride,
 				.usage = VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
 				.requiredProperties = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT
-			});
+			}, params.indices.count * indexStride);
 		}
 
 		return Mesh{
@@ -51,12 +49,11 @@ namespace gfx
 		const uint64_t vertexSize = params.vertices.count * params.vertices.stride;
 
 		MappedBuffer vertexBuffer = create_mapped_buffer(device, {
-			.size = vertexSize,
 			.usage = VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
 			.requiredProperties = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT,
 			.preferredProperties = VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
 			.allocFlags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT | VMA_ALLOCATION_CREATE_MAPPED_BIT
-		});
+		}, vertexSize);
 
 		MappedBuffer indexBuffer = {};
 		uint64_t indexSize = 0;
@@ -70,12 +67,11 @@ namespace gfx
 			indexSize = params.indices.count * indexStride;
 
 			indexBuffer = create_mapped_buffer(device, {
-				.size = indexSize,
 				.usage = VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
 				.requiredProperties = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT,
 				.preferredProperties = VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
 				.allocFlags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT | VMA_ALLOCATION_CREATE_MAPPED_BIT
-			});
+			}, indexSize);
 		}
 
 		return DynamicMesh{

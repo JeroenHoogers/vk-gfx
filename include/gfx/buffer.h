@@ -30,8 +30,6 @@ namespace gfx {
 	};
 
 	struct BufferDesc{
-		uint64_t size;
-		// uint64_t count;
 		VkBufferUsageFlags usage;
 		VkMemoryPropertyFlags requiredProperties;
 		VkMemoryPropertyFlags preferredProperties = 0;
@@ -40,17 +38,20 @@ namespace gfx {
 	};
 
 	namespace detail {
-		Buffer create_buffer_impl(Device* device, const BufferDesc& params, VmaAllocationInfo* allocationInfo);
+		Buffer create_buffer_impl(Device* device, const BufferDesc& params, VkDeviceSize size, VmaAllocationInfo* allocationInfo);
 	}
 
-	[[nodiscard]] Buffer create_buffer(Device* device, const BufferDesc& params);
-	[[nodiscard]] Buffer create_and_upload_buffer(Device* device, const void* data, const BufferDesc& params);
+	[[nodiscard]] Buffer create_buffer(Device* device, const BufferDesc& params, uint64_t size);
+	[[nodiscard]] Buffer create_and_upload_buffer(Device* device, const void* data, const BufferDesc& params, uint64_t size);
 
-	[[nodiscard]] MappedBuffer create_mapped_buffer(Device* device, const BufferDesc& params);
-	[[nodiscard]] MappedMultiBuffer create_mapped_buffers(Device* device, const BufferDesc& params, uint32_t count);
+	void resize_buffer(Device* device, Buffer& buffer, const BufferDesc& params, uint64_t size);
+	void resize_buffer(Device* device, MappedBuffer& buffer, const BufferDesc& params, uint64_t size);
 
-	[[nodiscard]] MultiBuffer create_buffers(Device* device, const BufferDesc& params, uint32_t count);
-	[[nodiscard]] MultiBuffer create_and_upload_buffers(Device* device, const void* data, const BufferDesc& params, uint32_t count);
+	[[nodiscard]] MappedBuffer create_mapped_buffer(Device* device, const BufferDesc& params, uint64_t size);
+	[[nodiscard]] MappedMultiBuffer create_mapped_buffers(Device* device, const BufferDesc& params, uint64_t size, uint32_t count);
+
+	[[nodiscard]] MultiBuffer create_buffers(Device* device, const BufferDesc& params, uint64_t size, uint32_t count);
+	[[nodiscard]] MultiBuffer create_and_upload_buffers(Device* device, const void* data, const BufferDesc& params, uint64_t size, uint32_t count);
 
 	void copy_buffer(CommandBuffer commands, const Buffer& src, const Buffer& dst);
 

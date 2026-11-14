@@ -59,15 +59,13 @@ TextBuffer createTextBuffer(gfx::Device* device, const drafttype::HersheyFont& f
 
 	TextBuffer textBuffer {
 		.glyphInstanceBuffer = gfx::create_and_upload_buffer(device, glyphInstances.data(), {
-			.size = glyphInstances.size() * sizeof(drafttype::ShapedGlyph),
 			.usage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT,
 			.requiredProperties = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT
-		}),
+		}, glyphInstances.size() * sizeof(drafttype::ShapedGlyph)),
 		.indirectBuffer = gfx::create_and_upload_buffer(device, commands.data(), {
-			.size = commands.size() * sizeof(VkDrawIndexedIndirectCommand),
 			.usage = VK_BUFFER_USAGE_INDIRECT_BUFFER_BIT,
 			.requiredProperties = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT
-		})
+		}, commands.size() * sizeof(VkDrawIndexedIndirectCommand))
 	};
 
 	printf("created text buffer with: %lu commands (%lu) and %lu instances (%lu)\n", commands.size(), textBuffer.indirectBuffer.size, glyphInstances.size(), textBuffer.glyphInstanceBuffer.size);
@@ -208,7 +206,8 @@ int main()
 			.resourceSetLayouts = { uboResourceLayout }
 		},
 		.vertexLayout = &vertexLayout,
-		.inputAssembly{ .topology = VK_PRIMITIVE_TOPOLOGY_LINE_LIST }
+		.inputAssembly{ .topology = VK_PRIMITIVE_TOPOLOGY_LINE_LIST },
+		.dynamicStates = { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR, VK_DYNAMIC_STATE_LINE_WIDTH }
 	});
 
 	gfx::Pipeline* textPipeline = gfx::create_graphics_pipeline(device, {
@@ -218,13 +217,7 @@ int main()
 			.resourceSetLayouts = { uboResourceLayout, glyphInstancesResourceLayout }
 		},
 		.vertexLayout = &textVertexLayout,
-		.inputAssembly{
-			.topology = VK_PRIMITIVE_TOPOLOGY_LINE_LIST
-		},
-		.multisampling = {
-			.enableAlphaToCoverage = VK_TRUE
-		},
-		.dynamicStates = gfx::DynamicStateFlags::Viewport | gfx::DynamicStateFlags::Scissor | gfx::DynamicStateFlags::LineWidth,
+		.inputAssembly { .topology = VK_PRIMITIVE_TOPOLOGY_LINE_LIST }
 	});
 
 	gfx::UniformBuffer ubo = gfx::create_uniform_buffer(device, sizeof(UniformBufferObject));
@@ -244,13 +237,14 @@ int main()
 		gfx::begin_render_pass(device->renderPass, commands, frame);
 
 		// draw text
-		gfx::bind_pipeline(textPipeline, commands, frame.dynamicState);
+		gfx::bind_pipeline(textPipeline, commands, frame);
 		gfx::bind_resource_sets(commands, textPipeline, { uboResources[frame.index], glyphInstancesResourceSet });
 
 		uint32_t count = textBuffers.indirectBuffer.size / sizeof(VkDrawIndexedIndirectCommand);
 		gfx::draw_indexed_indirect(commands, &fontMesh, textBuffers.indirectBuffer, count, 0);
 
-		gfx::bind_pipeline(linePipeline, commands, frame.dynamicState);
+		gfx::bind_pipeline(linePipeline, commands, frame);
+		gfx::set_line_width(commands, 2.0f);
 		gfx::bind_resource_set(commands, linePipeline, 0, uboResources[frame.index]);
 		gfx::draw_indexed(commands, &axesMesh, axesMesh.indexCount);
 

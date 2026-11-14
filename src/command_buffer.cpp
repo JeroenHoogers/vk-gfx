@@ -138,6 +138,50 @@ namespace gfx
 		return commandBuffer;
 	};
 
+	void set_viewport(CommandBuffer commands, VkViewport viewport, uint32_t index, uint32_t count) {
+		vkCmdSetViewport(commands, index, count, &viewport);
+	}
+
+	void set_viewport(CommandBuffer commands, std::span<VkViewport> viewports) {
+		vkCmdSetViewport(commands, 0, viewports.size(), viewports.data());
+	}
+
+	void set_scissor(CommandBuffer commands, VkRect2D scissor, uint32_t index, uint32_t count) {
+		vkCmdSetScissor(commands, index, count, &scissor);
+	}
+
+	void set_scissor(CommandBuffer commands, std::span<VkRect2D> scissors) {
+		vkCmdSetScissor(commands, 0, scissors.size(), scissors.data());
+	}
+
+	void set_cull_mode(CommandBuffer commands, VkCullModeFlags cullMode) {
+		vkCmdSetCullMode(commands, cullMode);
+	}
+
+	void set_front_face(CommandBuffer commands, VkFrontFace frontFace) {
+		vkCmdSetFrontFace(commands, frontFace);
+	}
+
+	void set_primitive_topology(CommandBuffer commands, VkPrimitiveTopology primitiveTopology) {
+		vkCmdSetPrimitiveTopology(commands, primitiveTopology);
+	}
+
+	void set_line_width(CommandBuffer commands, float lineWidth) {
+		vkCmdSetLineWidth(commands, lineWidth);
+	}
+
+	void set_depth_test_enable(CommandBuffer commands, bool depthTestEnable) {
+		vkCmdSetDepthTestEnable(commands, depthTestEnable);
+	}
+
+	void set_depth_write_enable(CommandBuffer commands, bool depthWriteEnable) {
+		vkCmdSetDepthWriteEnable(commands, depthWriteEnable);
+	}
+
+	void set_depth_compare_op(CommandBuffer commands, VkCompareOp depthCompareOp) {
+		vkCmdSetDepthCompareOp(commands, depthCompareOp);
+	}
+
 	void end_commands(CommandBuffer commands)
 	{
 		VkResult result = vkEndCommandBuffer(commands);

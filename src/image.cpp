@@ -323,12 +323,11 @@ namespace gfx
 	Image create_image(Device* device, void* pixels, uint64_t size, const ImageDesc& params)
 	{
 		Buffer staging = create_buffer(device, {
-			.size = size,
 			.usage = VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
 			.requiredProperties = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT,
 			.preferredProperties = VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
 			.allocFlags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT
-		});
+		}, size);
 
 		void* data;
 		vmaMapMemory(device->vmaAllocator, staging.allocation, &data);

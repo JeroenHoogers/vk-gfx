@@ -3,12 +3,12 @@
 
 #pragma once
 
-#include "dynamic_state.h"
 #include "types.h"
 #include <variant>
 #include <vector>
 #include <vulkan/vulkan.h>
 #include "resource.h"
+#include "swapchain.h"
 
 namespace gfx
 {
@@ -83,7 +83,7 @@ namespace gfx
 		RasterizerDesc rasterizer = {};
 		MultisamplingDesc multisampling = {};
 		BlendParams blending = {};
-		DynamicStateFlags dynamicStates = DynamicStateFlags::Viewport | DynamicStateFlags::Scissor;
+		std::vector<VkDynamicState> dynamicStates = { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR };
 		// TODO: add color & depth formats?
 		// TODO: allow more customization
 	};
@@ -104,7 +104,14 @@ namespace gfx
 		const bool ownsLayout = false;
 		// std::vector<PushConstantRange> pushConstantRanges;
 		VkPipelineBindPoint bindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
-		DynamicStateFlags dynamicStates;
+		std::vector<VkDynamicState> dynamicStates;
+
+		bool dynamicViewport = false;
+		bool dynamicScissor = false;
+	};
+
+	namespace detail {
+		bool pipeline_has_dynamic_state(const Pipeline& pipeline);
 	};
 
 	[[nodiscard]] ShaderModule create_shader_module(Device* device, const SpirvCode& shader);
@@ -121,7 +128,7 @@ namespace gfx
 	[[nodiscard]] Pipeline* create_compute_pipeline(Device* device, const ComputePipelineParams& params);
 
 	// TODO: allow dynamic state changes outside of the bind pipeline call
-	void bind_pipeline(Pipeline* pipeline, CommandBuffer commands, const DynamicState& dynamicState);
+	void bind_pipeline(Pipeline* pipeline, CommandBuffer commands, const SwapchainFrame& frame);
 	void bind_pipeline(Pipeline* pipeline, CommandBuffer commands);
 
 	void push_constants(CommandBuffer commands, Pipeline* pipeline, uint32_t rangeIndex, void* data);
