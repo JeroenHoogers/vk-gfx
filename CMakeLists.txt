@@ -74,7 +74,7 @@ target_include_directories(vk-gfx
         ${SOURCE_DIR}
 )
 
-target_include_directories(vk-gfx SYSTEM PRIVATE ${DEPS_DIR})
+target_include_directories(vk-gfx SYSTEM PUBLIC ${DEPS_DIR})
 
 # Example executable
 if(VKGFX_BUILD_EXAMPLES)
