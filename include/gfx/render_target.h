@@ -17,12 +17,14 @@ namespace gfx
 	namespace detail {
 		Image create_depth_resources(Device* device, VkExtent2D extent, VkFormat format, VkImageUsageFlags = VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT | VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT);
 		Image create_color_resources(Device* device, VkExtent2D extent, VkFormat format, VkImageUsageFlags = VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT | VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT);
+		Image create_resolve_resources(Device* device, VkExtent2D extent, VkFormat format, VkImageUsageFlags usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT);
 	}
 
 	struct RenderTargetDesc {
 		VkExtent2D extent;
 		VkFormat colorFormat;
 		VkImageUsageFlags colorUsage;
+		VkImageUsageFlags resolveUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;
 	};
 
 	struct RenderTarget
@@ -30,6 +32,7 @@ namespace gfx
 		VkExtent2D extent;
 		VkFormat colorFormat;
 		std::vector<Image> colorImages; // used for MSAA
+		std::vector<Image> resolveImages; // resolved output
 		std::vector<Image> depthImages;
 		std::vector<VkFramebuffer> framebuffers;
 	};
