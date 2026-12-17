@@ -16,6 +16,17 @@ namespace gfx
 	struct RenderPass;
 	struct VertexLayout;
 
+	struct DepthStencilDesc
+	{
+		VkBool32 depthTestEnable = VK_FALSE;
+		VkBool32 depthWriteEnable = VK_FALSE;
+		VkCompareOp depthCompareOp = VK_COMPARE_OP_LESS;
+		VkBool32 depthBoundsTestEnable = VK_FALSE;
+		VkBool32 stencilTestEnable = VK_FALSE;
+		VkStencilOpState front = {};
+		VkStencilOpState back = {};
+	};
+
 	struct RasterizerDesc
 	{
 		VkBool32 enableDepthClamp = VK_FALSE;
@@ -82,6 +93,7 @@ namespace gfx
 		ViewportStateDesc viewport = {};
 		RasterizerDesc rasterizer = {};
 		MultisamplingDesc multisampling = {};
+		DepthStencilDesc depthStencil = {};
 		BlendParams blending = {};
 		std::vector<VkDynamicState> dynamicStates = { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR };
 		// TODO: add color & depth formats?

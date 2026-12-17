@@ -119,6 +119,7 @@ int main() {
 			.resourceSetLayouts = { frameResourceLayout },
 		},
 		.vertexLayout = &vertexLayout,
+		.depthStencil = { .depthTestEnable = VK_TRUE, .depthWriteEnable = VK_TRUE }
 	});
 
 	while (poll_window_events(window)) {

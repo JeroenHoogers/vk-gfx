@@ -114,6 +114,7 @@ int main()
 			}
 		},
 		.vertexLayout = &vertexLayout,
+		.depthStencil = { .depthTestEnable = VK_TRUE, .depthWriteEnable = VK_TRUE }
 	});
 
 	Material mat{

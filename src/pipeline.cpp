@@ -261,16 +261,22 @@ namespace gfx
 			.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO,
 			.pNext = nullptr,
 			.flags = 0,
-			.depthTestEnable = renderPass->useDepth ? VK_TRUE : VK_FALSE,
-			.depthWriteEnable = renderPass->useDepth ? VK_TRUE : VK_FALSE,
-			.depthCompareOp = VK_COMPARE_OP_LESS,
-			.depthBoundsTestEnable = VK_FALSE,
-			.stencilTestEnable = VK_FALSE,
-			.front = {},
-			.back = {},
+			.depthTestEnable = params.depthStencil.depthTestEnable,
+			.depthWriteEnable = params.depthStencil.depthWriteEnable,
+			.depthCompareOp = params.depthStencil.depthCompareOp,
+			.depthBoundsTestEnable = params.depthStencil.depthBoundsTestEnable,
+			.stencilTestEnable = params.depthStencil.stencilTestEnable,
+			.front = params.depthStencil.front,
+			.back = params.depthStencil.back,
 			.minDepthBounds = 0.0f,
 			.maxDepthBounds = 1.0f
 		};
+
+		if (depthStencil.depthTestEnable && !renderPass->useDepth) {
+			printf("warning: pipeline uses depth testing but render pass has no depth attachment!\n");
+			depthStencil.depthTestEnable = VK_FALSE;
+			depthStencil.depthWriteEnable = VK_FALSE;
+		}
 
 		// Color Blend Attachment
 		VkPipelineColorBlendAttachmentState colorBlendAttachment{
