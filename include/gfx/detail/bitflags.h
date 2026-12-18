@@ -5,10 +5,6 @@
 
 #include <type_traits>
 
-#define ENABLE_BITMASK_OPERATORS(EnumType) \
-	template <>                            \
-	struct enable_bitmask_operators<EnumType> : std::true
-
 namespace gfx
 {
 	namespace detail

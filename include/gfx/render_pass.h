@@ -6,6 +6,7 @@
 #include "types.h"
 #include <vector>
 #include <vulkan/vulkan.h>
+#include <span>
 
 namespace gfx
 {
@@ -60,15 +61,24 @@ namespace gfx
 		Attachment depthStencil = {
 			.format = VK_FORMAT_D32_SFLOAT_S8_UINT,
 			.finalLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL,
-			.clearColor = {{{1.0f, 0.0f}}}
+			.clearColor = {{{1.0f, 0}}}
 		};
 		bool enableDepth = false;
 	};
 
 	[[nodiscard]] RenderPass* create_render_pass(Device* device, const RenderPassDesc& desc = {});
 
-	void begin_render_pass(RenderPass* renderPass, CommandBuffer commands, const SwapchainFrame& frame);
-	void begin_render_pass(RenderPass* renderPass, CommandBuffer commands, uint32_t frameIndex, RenderTarget* renderTarget);
+	void begin_render_pass(RenderPass* renderPass, CommandBuffer commands, const SwapchainFrame& frame, std::span<const VkClearValue> clearValues);
+	void begin_render_pass(RenderPass* renderPass, CommandBuffer commands, uint32_t frameIndex, RenderTarget* renderTarget, std::span<const VkClearValue> clearValues);
+
+	inline void begin_render_pass(RenderPass* renderPass, CommandBuffer commands, const SwapchainFrame& frame) {
+		begin_render_pass(renderPass, commands, frame, renderPass->clearValues); // pass default clear values
+	}
+
+	inline void begin_render_pass(RenderPass* renderPass, CommandBuffer commands, uint32_t frameIndex, RenderTarget* renderTarget) {
+		begin_render_pass(renderPass, commands, frameIndex, renderTarget, renderPass->clearValues); // pass default clear values
+	}
+
 	void end_render_pass(CommandBuffer commands);
 	void destroy_render_pass(Device* device, RenderPass* renderPass);
 } // namespace gfx

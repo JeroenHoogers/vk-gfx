@@ -161,9 +161,8 @@ namespace gfx
 		};
 	}
 
-	void begin_render_pass(RenderPass* renderPass, CommandBuffer commands, uint32_t frameIndex, RenderTarget* renderTarget)
+	void begin_render_pass(RenderPass* renderPass, CommandBuffer commands, uint32_t frameIndex, RenderTarget* renderTarget, std::span<const VkClearValue> clearValues)
 	{
-		// TODO: allow clearvalues to be supplied as arguments
 		VkRenderPassBeginInfo renderPassInfo{
 			.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
 			.pNext = nullptr,
@@ -173,16 +172,14 @@ namespace gfx
 				.offset = {0, 0},
 				.extent = renderTarget->extent
 			},
-			.clearValueCount = static_cast<uint32_t>(renderPass->clearValues.size()),
-			.pClearValues = renderPass->clearValues.data()
+			.clearValueCount = static_cast<uint32_t>(clearValues.size()),
+			.pClearValues = clearValues.data()
 		};
 
 		vkCmdBeginRenderPass(commands, &renderPassInfo, VK_SUBPASS_CONTENTS_INLINE);
 	}
 
-	void begin_render_pass(RenderPass* renderPass, CommandBuffer commands, const SwapchainFrame& frame)
-	{
-		// TODO: allow clearvalues to be supplied as arguments
+	void begin_render_pass(RenderPass* renderPass, CommandBuffer commands, const SwapchainFrame& frame, std::span<const VkClearValue> clearValues) {
 		VkRenderPassBeginInfo renderPassInfo{
 			.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
 			.pNext = nullptr,
@@ -192,8 +189,8 @@ namespace gfx
 				.offset = {0, 0},
 				.extent = frame.window->swapchain->extent
 			},
-			.clearValueCount = static_cast<uint32_t>(renderPass->clearValues.size()),
-			.pClearValues = renderPass->clearValues.data()
+			.clearValueCount = static_cast<uint32_t>(clearValues.size()),
+			.pClearValues = clearValues.data()
 		};
 
 		vkCmdBeginRenderPass(commands, &renderPassInfo, VK_SUBPASS_CONTENTS_INLINE);
