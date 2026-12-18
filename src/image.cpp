@@ -191,7 +191,7 @@ namespace gfx
 			};
 
 			VkImageView imageView;
-			VkResult result = vkCreateImageView(device->device, &viewInfo, nullptr, &imageView);
+			VkResult result = vkCreateImageView(device->device, &viewInfo, device->pAllocator, &imageView);
 			VK_ASSERT(result);
 			return imageView;
 		}
@@ -297,7 +297,7 @@ namespace gfx
 		};
 
 		VkSampler sampler;
-		VkResult result = vkCreateSampler(device->device, &samplerInfo, nullptr, &sampler);
+		VkResult result = vkCreateSampler(device->device, &samplerInfo, device->pAllocator, &sampler);
 		VK_ASSERT(result);
 		return sampler;
 	}
@@ -388,12 +388,12 @@ namespace gfx
 
 	void destroy_sampler(Device* device, Sampler& sampler)
 	{
-		vkDestroySampler(device->device, sampler, nullptr);
+		vkDestroySampler(device->device, sampler, device->pAllocator);
 	}
 
 	void destroy_image(Device* device, Image& image)
 	{
-		vkDestroyImageView(device->device, image.imageView, nullptr);
+		vkDestroyImageView(device->device, image.imageView, device->pAllocator);
 		vmaDestroyImage(device->vmaAllocator, image.image, image.memory);
 	}
 } // namespace gfx

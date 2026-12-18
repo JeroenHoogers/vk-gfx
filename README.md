@@ -252,7 +252,6 @@ See [examples/glfw_window.cpp](examples/glfw_window.cpp) for more details.
 
 ## Todo
 
-- [ ] Custom allocation callbacks
 - [ ] Device querying / error handling / fallbacks
 - [ ] Task / Mesh shaders
 - [ ] Dynamic rendering (Vulkan>= 1.2)

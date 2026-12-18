@@ -58,11 +58,13 @@ namespace gfx
 	struct ViewportStateDesc
 	{
 		VkExtent2D extent;
+		const void* pNext = nullptr;
 	};
 
 	struct BlendParams
 	{
 		VkBool32 enableBlend = VK_FALSE;
+		const void* pNext = nullptr;
 	};
 
 	typedef std::vector<uint32_t> SpirvCode;

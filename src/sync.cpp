@@ -15,7 +15,7 @@ namespace gfx
 		};
 
 		VkSemaphore semaphore;
-		VkResult result = vkCreateSemaphore(device->device, &semaphoreInfo, nullptr, &semaphore);
+		VkResult result = vkCreateSemaphore(device->device, &semaphoreInfo, device->pAllocator, &semaphore);
 		VK_ASSERT(result);
 
 		return semaphore; //Semaphore{.semaphore = semaphore};
@@ -32,7 +32,7 @@ namespace gfx
 		};
 
 		VkFence fence;
-		VkResult result = vkCreateFence(device->device, &fenceInfo, nullptr, &fence);
+		VkResult result = vkCreateFence(device->device, &fenceInfo, device->pAllocator, &fence);
 		VK_ASSERT(result);
 
 		return fence; //Fence{.fence = fence};
@@ -50,11 +50,11 @@ namespace gfx
 
 	void destroy_semaphore(Device* device, Semaphore semaphore)
 	{
-		vkDestroySemaphore(device->device, semaphore, nullptr);
+		vkDestroySemaphore(device->device, semaphore, device->pAllocator);
 	}
 
 	void destroy_fence(Device* device, Fence fence)
 	{
-		vkDestroyFence(device->device, fence, nullptr);
+		vkDestroyFence(device->device, fence, device->pAllocator);
 	}
 } // namespace gfx

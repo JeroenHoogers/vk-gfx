@@ -55,7 +55,7 @@ namespace gfx
 			};
 
 			VkDescriptorSetLayout descriptorSetLayout;
-			VkResult result = vkCreateDescriptorSetLayout(device->device, &layoutInfo, nullptr, &descriptorSetLayout);
+			VkResult result = vkCreateDescriptorSetLayout(device->device, &layoutInfo, device->pAllocator, &descriptorSetLayout);
 			VK_ASSERT(result);
 
 			return descriptorSetLayout;
@@ -110,7 +110,7 @@ namespace gfx
 		};
 
 		VkDescriptorPool descriptorPool;
-		VkResult result = vkCreateDescriptorPool(device->device, &poolInfo, nullptr, &descriptorPool);
+		VkResult result = vkCreateDescriptorPool(device->device, &poolInfo, device->pAllocator, &descriptorPool);
 		VK_ASSERT(result);
 
 		return descriptorPool;
@@ -118,7 +118,7 @@ namespace gfx
 
 	void destroy_resource_pool(Device* device, ResourcePool pool)
 	{
-		vkDestroyDescriptorPool(device->device, pool, nullptr);
+		vkDestroyDescriptorPool(device->device, pool, device->pAllocator);
 	}
 
 	std::vector<VkDescriptorSet> create_descriptor_sets(Device* device, uint32_t count, VkDescriptorPool descriptorPool, VkDescriptorSetLayout descriptorSetLayout)
@@ -161,18 +161,18 @@ namespace gfx
 
 	void destroy_resource_set_layout(Device* device, ResourceSetLayout layout)
 	{
-		vkDestroyDescriptorSetLayout(device->device, layout.handle, nullptr);
+		vkDestroyDescriptorSetLayout(device->device, layout.handle, device->pAllocator);
 	}
 
 	void destroy_resource_set_layouts(Device* device, const std::initializer_list<ResourceSetLayout>& layouts) {
 		for (auto& layout : layouts) {
-			vkDestroyDescriptorSetLayout(device->device, layout.handle, nullptr);
+			vkDestroyDescriptorSetLayout(device->device, layout.handle, device->pAllocator);
 		}
 	}
 
 	void destroy_resource_set_layouts(Device* device, const std::span<ResourceSetLayout>& layouts) {
 		for (auto& layout : layouts) {
-			vkDestroyDescriptorSetLayout(device->device, layout.handle, nullptr);
+			vkDestroyDescriptorSetLayout(device->device, layout.handle, device->pAllocator);
 		}
 	}
 

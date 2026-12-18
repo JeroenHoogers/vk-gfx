@@ -148,7 +148,7 @@ namespace gfx
 
 		VkRenderPass renderPass;
 
-		VkResult result = vkCreateRenderPass(device->device, &renderPassInfo, nullptr, &renderPass);
+		VkResult result = vkCreateRenderPass(device->device, &renderPassInfo, device->pAllocator, &renderPass);
 		VK_ASSERT(result);
 
 		return new RenderPass{
@@ -203,6 +203,6 @@ namespace gfx
 
 	void destroy_render_pass(Device* device, RenderPass* renderPass)
 	{
-		vkDestroyRenderPass(device->device, renderPass->renderPass, nullptr);
+		vkDestroyRenderPass(device->device, renderPass->renderPass, device->pAllocator);
 	}
 } // namespace gfx

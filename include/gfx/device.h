@@ -71,6 +71,7 @@ namespace gfx
 		uint32_t framesInFlight = 2;
 		RenderPass* renderPass = nullptr; // default render pass, TODO: probably should not be owned by device but by window / rendertarget.
 		PipelineCache pipelineCache = VK_NULL_HANDLE;
+		const VkAllocationCallbacks* pAllocator = nullptr;
 	};
 
 	struct WindowDesc {
@@ -95,6 +96,7 @@ namespace gfx
 		ResourcePoolDesc resourcePool {};
 		bool enableValidation = false;
 		std::vector<char> pipelineCache = {};
+		const VkAllocationCallbacks* pAllocator = nullptr;
 	};
 
 	Device* create_device(const DeviceCreateParams& init);

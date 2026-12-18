@@ -58,13 +58,13 @@ namespace gfx
 		};
 
 		VkShaderModule shaderModule;
-		VkResult result = vkCreateShaderModule(device->device, &createInfo, nullptr, &shaderModule);
+		VkResult result = vkCreateShaderModule(device->device, &createInfo, device->pAllocator, &shaderModule);
 		VK_ASSERT(result);
 		return shaderModule;
 	}
 
 	void destroy_shader_module(Device* device, ShaderModule shader_module) {
-		vkDestroyShaderModule(device->device, shader_module, nullptr);
+		vkDestroyShaderModule(device->device, shader_module, device->pAllocator);
 	}
 
 	PipelineLayout create_pipeline_layout(Device* device, const PipelineLayoutDesc& params)
@@ -86,7 +86,7 @@ namespace gfx
 		};
 
 		VkPipelineLayout pipelineLayout;
-		VkResult result = vkCreatePipelineLayout(device->device, &pipelineLayoutInfo, nullptr, &pipelineLayout);
+		VkResult result = vkCreatePipelineLayout(device->device, &pipelineLayoutInfo, device->pAllocator, &pipelineLayout);
 		VK_ASSERT(result);
 
 		return PipelineLayout{
@@ -106,7 +106,7 @@ namespace gfx
 		};
 
 		VkPipelineCache cache;
-		VkResult result = vkCreatePipelineCache(device->device, &info, nullptr, &cache);
+		VkResult result = vkCreatePipelineCache(device->device, &info, device->pAllocator, &cache);
 		VK_ASSERT(result);
 
 		return cache;
@@ -180,7 +180,7 @@ namespace gfx
 
 		VkPipelineViewportStateCreateInfo viewportState{
 			.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO,
-			.pNext = nullptr,
+			.pNext = params.viewport.pNext,
 			.flags = 0,
 			.viewportCount = 1,
 			.pViewports = &viewport,
@@ -292,7 +292,7 @@ namespace gfx
 
 		VkPipelineColorBlendStateCreateInfo colorBlending{
 			.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO,
-			.pNext = nullptr,
+			.pNext = params.blending.pNext,
 			.flags = 0,
 			.logicOpEnable = VK_FALSE,
 			.logicOp = VK_LOGIC_OP_COPY,
@@ -332,18 +332,18 @@ namespace gfx
 		};
 
 		VkPipeline graphicsPipeline;
-		VkResult result = vkCreateGraphicsPipelines(device->device, device->pipelineCache, 1, &pipelineInfo, nullptr, &graphicsPipeline);
+		VkResult result = vkCreateGraphicsPipelines(device->device, device->pipelineCache, 1, &pipelineInfo, device->pAllocator, &graphicsPipeline);
 		VK_ASSERT(result);
 
 		// clean up shader modules if they were created inline
 		if (!params.vertexModule && !params.vertexSpirv.empty()) {
-			vkDestroyShaderModule(device->device, vertexModule, nullptr);
+			vkDestroyShaderModule(device->device, vertexModule, device->pAllocator);
 		}
 		if (!params.fragmentModule && !params.fragmentSpirv.empty()) {
-			vkDestroyShaderModule(device->device, fragmentModule, nullptr);
+			vkDestroyShaderModule(device->device, fragmentModule, device->pAllocator);
 		}
 		if (!params.geometryModule && !params.geometrySpirv.empty()) {
-			vkDestroyShaderModule(device->device, geometryModule, nullptr);
+			vkDestroyShaderModule(device->device, geometryModule, device->pAllocator);
 		}
 
 		bool hasDynamicViewport = std::find(params.dynamicStates.begin(), params.dynamicStates.end(), VK_DYNAMIC_STATE_VIEWPORT) != params.dynamicStates.end();
@@ -390,11 +390,11 @@ namespace gfx
 		};
 
 		VkPipeline computePipeline;
-		VkResult result = vkCreateComputePipelines(device->device, VK_NULL_HANDLE, 1, &pipelineInfo, nullptr, &computePipeline);
+		VkResult result = vkCreateComputePipelines(device->device, VK_NULL_HANDLE, 1, &pipelineInfo, device->pAllocator, &computePipeline);
 		VK_ASSERT(result);
 
 		if (!params.computeModule && !params.computeSpirv.empty()) {
-			vkDestroyShaderModule(device->device, computeModule, nullptr);
+			vkDestroyShaderModule(device->device, computeModule, device->pAllocator);
 		}
 
 		return new Pipeline{
@@ -437,16 +437,16 @@ namespace gfx
 	}
 
 	void destroy_pipeline_cache(Device* device, PipelineCache pipelineCache) {
-		vkDestroyPipelineCache(device->device, pipelineCache, nullptr);
+		vkDestroyPipelineCache(device->device, pipelineCache, device->pAllocator);
 	}
 
 	void destroy_pipeline_layout(Device *device, const PipelineLayout& layout) {
-		vkDestroyPipelineLayout(device->device, layout.handle, nullptr);
+		vkDestroyPipelineLayout(device->device, layout.handle, device->pAllocator);
 	}
 
 	void destroy_pipeline(Device* device, Pipeline* pipeline)
 	{
-		vkDestroyPipeline(device->device, pipeline->handle, nullptr);
+		vkDestroyPipeline(device->device, pipeline->handle, device->pAllocator);
 		if(pipeline->ownsLayout) {
 			destroy_pipeline_layout(device, pipeline->layout);
 		}

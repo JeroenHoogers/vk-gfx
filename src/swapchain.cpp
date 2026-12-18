@@ -206,11 +206,11 @@ namespace gfx
 	void destroy_swapchain(Device* device, Swapchain* swapchain)
 	{
 		for (auto& frame : swapchain->images) {
-			vkDestroySemaphore(device->device, frame.renderFinished, nullptr);
-			vkDestroyImageView(device->device, frame.imageView, nullptr);
+			vkDestroySemaphore(device->device, frame.renderFinished, device->pAllocator);
+			vkDestroyImageView(device->device, frame.imageView, device->pAllocator);
 		}
 
-		vkDestroySwapchainKHR(device->device, swapchain->swapchain, nullptr);
+		vkDestroySwapchainKHR(device->device, swapchain->swapchain, device->pAllocator);
 		delete swapchain;
 		swapchain = nullptr;
 	}

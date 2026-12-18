@@ -338,7 +338,7 @@ namespace gfx
 			};
 
 			VkDevice device;
-			VkResult result = vkCreateDevice(physicalDevice, &createInfo, nullptr, &device);
+			VkResult result = vkCreateDevice(physicalDevice, &createInfo, params.pAllocator, &device);
 			VK_ASSERT(result);
 
 			// TODO: store list of queues instead and store a mapping to them
@@ -373,7 +373,7 @@ namespace gfx
 			};
 
 			VkCommandPool commandPool;
-			VkResult result = vkCreateCommandPool(device->device, &poolInfo, nullptr, &commandPool);
+			VkResult result = vkCreateCommandPool(device->device, &poolInfo, device->pAllocator, &commandPool);
 			VK_ASSERT(result);
 			return commandPool;
 		}
@@ -442,7 +442,7 @@ namespace gfx
 
 		VkDebugUtilsMessengerEXT debugMessenger = VK_NULL_HANDLE;
 		if (params.enableValidation) {
-			debugMessenger = create_debug_utils_messenger_ext(instance, nullptr);
+			debugMessenger = create_debug_utils_messenger_ext(instance, params.pAllocator);
 		}
 
 		// VMA
@@ -467,6 +467,8 @@ namespace gfx
 			.presentQueue = presentQueue,
 			.computeQueue = computeQueue,
 			.msaaSamples = msaaSamples,
+			.framesInFlight = params.framesInFlight,
+			.pAllocator = params.pAllocator
 		};
 
 		for (const auto& windowParams : params.windows) {
@@ -517,21 +519,21 @@ namespace gfx
 			destroy_resource_pool(device, device->resourcePool);
 		}
 
-		vkDestroyCommandPool(device->device, device->transientPool, nullptr);
-		vkDestroyCommandPool(device->device, device->commandPool, nullptr);
+		vkDestroyCommandPool(device->device, device->transientPool, device->pAllocator);
+		vkDestroyCommandPool(device->device, device->commandPool, device->pAllocator);
 		destroy_render_pass(device, device->renderPass);
 
 		destroy_pipeline_cache(device, device->pipelineCache);
 
 		vmaDestroyAllocator(device->vmaAllocator);
 
-		vkDestroyDevice(device->device, nullptr);
+		vkDestroyDevice(device->device, device->pAllocator);
 
 		if (device->debugMessenger != VK_NULL_HANDLE) {
-			destroy_debug_utils_messenger_ext(device->instance, device->debugMessenger, nullptr);
+			destroy_debug_utils_messenger_ext(device->instance, device->debugMessenger, device->pAllocator);
 		}
 
-		vkDestroyInstance(device->instance, nullptr);
+		vkDestroyInstance(device->instance, device->pAllocator);
 
 		delete device;
 		device = nullptr;

@@ -40,7 +40,7 @@ namespace gfx
 
 		destroy_swapchain(device, window->swapchain);
 
-		vkDestroySurfaceKHR(device->instance, window->surface, nullptr);
+		vkDestroySurfaceKHR(device->instance, window->surface, device->pAllocator);
 
 		delete window;
 		window = nullptr;

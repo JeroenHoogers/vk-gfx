@@ -28,7 +28,7 @@ namespace gfx
 			};
 
 			VkFramebuffer framebuffer;
-			VkResult result = vkCreateFramebuffer(device->device, &framebufferInfo, nullptr, &framebuffer);
+			VkResult result = vkCreateFramebuffer(device->device, &framebufferInfo, device->pAllocator, &framebuffer);
 			VK_ASSERT(result);
 
 			return framebuffer;
@@ -318,7 +318,7 @@ namespace gfx
 		}
 
 		for (auto framebuffer : renderTarget->framebuffers) {
-			vkDestroyFramebuffer(device->device, framebuffer, nullptr);
+			vkDestroyFramebuffer(device->device, framebuffer, device->pAllocator);
 		}
 
 		delete renderTarget;
