@@ -220,7 +220,7 @@ namespace gfx
 		// Input Assembly
 		VkPipelineInputAssemblyStateCreateInfo inputAssembly{
 			.sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO,
-			.pNext = nullptr,
+			.pNext = params.inputAssembly.pNext,
 			.flags = 0,
 			.topology = params.inputAssembly.topology,
 			.primitiveRestartEnable = params.inputAssembly.restart_enable
@@ -229,7 +229,7 @@ namespace gfx
 		// Rasterizer
 		VkPipelineRasterizationStateCreateInfo rasterizer{
 			.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO,
-			.pNext = nullptr,
+			.pNext = params.rasterizer.pNext,
 			.flags = 0,
 			.depthClampEnable = VK_FALSE,
 			.rasterizerDiscardEnable = VK_FALSE,
@@ -240,13 +240,13 @@ namespace gfx
 			.depthBiasConstantFactor = 0.0f,
 			.depthBiasClamp = 0.0f,
 			.depthBiasSlopeFactor = 0.0f,
-			.lineWidth = params.rasterizer.lineWidth
+			.lineWidth = params.rasterizer.lineWidth,
 		};
 
 		// Multisampling
 		VkPipelineMultisampleStateCreateInfo multisampling{
 			.sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO,
-			.pNext = nullptr,
+			.pNext = params.multisampling.pNext,
 			.flags = 0,
 			.rasterizationSamples = device->msaaSamples,
 			.sampleShadingEnable = params.multisampling.enableSampleShading,
@@ -259,7 +259,7 @@ namespace gfx
 		// DepthStencil
 		VkPipelineDepthStencilStateCreateInfo depthStencil{
 			.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO,
-			.pNext = nullptr,
+			.pNext = params.depthStencil.pNext,
 			.flags = 0,
 			.depthTestEnable = params.depthStencil.depthTestEnable,
 			.depthWriteEnable = params.depthStencil.depthWriteEnable,
@@ -311,7 +311,7 @@ namespace gfx
 
 		VkGraphicsPipelineCreateInfo pipelineInfo{
 			.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO,
-			.pNext = nullptr,
+			.pNext = params.pNext,
 			.flags = 0,
 			.stageCount = static_cast<uint32_t>(shaderStages.size()),
 			.pStages = shaderStages.data(),
@@ -381,7 +381,7 @@ namespace gfx
 
 		VkComputePipelineCreateInfo pipelineInfo{
 			.sType = VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO,
-			.pNext = nullptr,
+			.pNext = params.pNext,
 			.flags = 0,
 			.stage = computeShaderStageInfo,
 			.layout = pipelineLayout.handle,

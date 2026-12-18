@@ -40,16 +40,23 @@ namespace gfx
 
 	void end_commands(CommandBuffer commands);
 
-	// dynamic states
+	// dynamic states — core since Vulkan 1.0 (no extension required)
 	void set_viewport(CommandBuffer commands, VkViewport viewport, uint32_t index = 0, uint32_t count = 1);
 	void set_viewport(CommandBuffer commands, std::span<VkViewport> viewports);
 	void set_scissor(CommandBuffer commands, VkRect2D scissor, uint32_t index = 0, uint32_t count = 1);
 	void set_scissor(CommandBuffer commands, std::span<VkRect2D> scissors);
-	void set_cull_mode(CommandBuffer commands, VkCullModeFlags cullMode);
+	void set_line_width(CommandBuffer commands, float lineWidth);
+	void set_depth_bias(CommandBuffer commands, float depthBiasConstantFactor, float depthBiasClamp, float depthBiasSlopeFactor);
+	void set_depth_bounds(CommandBuffer commands, float minDepthBounds, float maxDepthBounds);
+	void set_blend_constants(CommandBuffer commands, const float blendConstants[4]);
+	void set_stencil_compare_mask(CommandBuffer commands, VkStencilFaceFlags faceMask, uint32_t compareMask);
+	void set_stencil_write_mask(CommandBuffer commands, VkStencilFaceFlags faceMask, uint32_t writeMask);
+	void set_stencil_reference(CommandBuffer commands, VkStencilFaceFlags faceMask, uint32_t reference);
+
+	// dynamic states — VK_EXT_extended_dynamic_state; promoted to core in Vulkan 1.3
 	void set_front_face(CommandBuffer commands, VkFrontFace frontFace);
 	void set_primitive_topology(CommandBuffer commands, VkPrimitiveTopology primitiveTopology);
-	void set_line_width(CommandBuffer commands, float lineWidth);
-
+	void set_cull_mode(CommandBuffer commands, VkCullModeFlags cullMode);
 	void set_depth_test_enable(CommandBuffer commands, bool depthTestEnable);
 	void set_depth_write_enable(CommandBuffer commands, bool depthWriteEnable);
 	void set_depth_compare_op(CommandBuffer commands, VkCompareOp depthCompareOp);

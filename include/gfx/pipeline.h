@@ -25,6 +25,7 @@ namespace gfx
 		VkBool32 stencilTestEnable = VK_FALSE;
 		VkStencilOpState front = {};
 		VkStencilOpState back = {};
+		const void* pNext = nullptr;
 	};
 
 	struct RasterizerDesc
@@ -35,6 +36,7 @@ namespace gfx
 		VkCullModeFlags cullMode = VK_CULL_MODE_BACK_BIT;
 		VkFrontFace frontFace = VK_FRONT_FACE_COUNTER_CLOCKWISE;
 		float lineWidth = 1.0f;
+		const void* pNext = nullptr;
 	};
 
 	struct MultisamplingDesc
@@ -43,14 +45,15 @@ namespace gfx
 		float minSampleShading = 1.0f;
 		VkBool32 enableAlphaToCoverage = VK_FALSE;
 		VkBool32 enableAlphaToOne = VK_FALSE;
+		const void* pNext = nullptr;
 	};
 
 	struct InputAssemblyDesc
 	{
 		VkPrimitiveTopology topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
 		VkBool32 restart_enable = VK_FALSE;
+		const void* pNext = nullptr;
 	};
-
 
 	struct ViewportStateDesc
 	{
@@ -96,6 +99,7 @@ namespace gfx
 		DepthStencilDesc depthStencil = {};
 		BlendParams blending = {};
 		std::vector<VkDynamicState> dynamicStates = { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR };
+		const void* pNext = nullptr;
 		// TODO: add color & depth formats?
 		// TODO: allow more customization
 	};
@@ -105,6 +109,7 @@ namespace gfx
 		ShaderModule computeModule = VK_NULL_HANDLE;
 		SpirvCode computeSpirv = {};
 		PipelineLayoutSrc layout = PipelineLayoutDesc{};
+		const void* pNext = nullptr;
 	};
 
 	struct Pipeline

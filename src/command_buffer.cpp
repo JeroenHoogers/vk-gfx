@@ -182,6 +182,30 @@ namespace gfx
 		vkCmdSetDepthCompareOp(commands, depthCompareOp);
 	}
 
+	void set_depth_bias(CommandBuffer commands, float depthBiasConstantFactor, float depthBiasClamp, float depthBiasSlopeFactor) {
+		vkCmdSetDepthBias(commands, depthBiasConstantFactor, depthBiasClamp, depthBiasSlopeFactor);
+	}
+
+	void set_depth_bounds(CommandBuffer commands, float minDepthBounds, float maxDepthBounds) {
+		vkCmdSetDepthBounds(commands, minDepthBounds, maxDepthBounds);
+	}
+
+	void set_blend_constants(CommandBuffer commands, const float blendConstants[4]) {
+		vkCmdSetBlendConstants(commands, blendConstants);
+	}
+
+	void set_stencil_compare_mask(CommandBuffer commands, VkStencilFaceFlags faceMask, uint32_t compareMask) {
+		vkCmdSetStencilCompareMask(commands, faceMask, compareMask);
+	}
+
+	void set_stencil_write_mask(CommandBuffer commands, VkStencilFaceFlags faceMask, uint32_t writeMask) {
+		vkCmdSetStencilWriteMask(commands, faceMask, writeMask);
+	}
+
+	void set_stencil_reference(CommandBuffer commands, VkStencilFaceFlags faceMask, uint32_t reference) {
+		vkCmdSetStencilReference(commands, faceMask, reference);
+	}
+
 	void end_commands(CommandBuffer commands)
 	{
 		VkResult result = vkEndCommandBuffer(commands);
